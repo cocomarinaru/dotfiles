@@ -5,10 +5,7 @@
 -- Requires the `lazygit` binary on PATH. Quit lazygit with `q` to return to Neovim.
 -- Pressing `e` on a file inside lazygit opens it in this Neovim instance rather
 -- than a nested one; the plugin sets the required environment variables.
-vim.pack.add {
-  'https://github.com/nvim-lua/plenary.nvim', -- already installed; listed for completeness
-  'https://github.com/kdheepak/lazygit.nvim',
-}
+vim.pack.add { 'https://github.com/kdheepak/lazygit.nvim' }
 
 -- Plugin is configured through global variables, it has no setup() function.
 vim.g.lazygit_floating_window_scaling_factor = 0.9 -- fraction of the editor the float occupies

@@ -1,6 +1,6 @@
 -- Java tooling: nvim-jdtls (test runner, refactorings, debug glue for jdtls)
--- and nvim-dap with its UI (debugger). jdtls itself is started per Java
--- buffer from ftplugin/java.lua. The which-key groups live in init.lua.
+-- and the debugger plugins (nvim-dap with its UI). jdtls itself is started per
+-- Java buffer from ftplugin/java.lua. The which-key groups live in init.lua.
 
 vim.pack.add {
   'https://github.com/mfussenegger/nvim-jdtls',
@@ -9,34 +9,17 @@ vim.pack.add {
   'https://github.com/rcarriga/nvim-dap-ui',
 }
 
-local dap = require 'dap'
-local dapui = require 'dapui'
+-- The debugger is set up in lua/custom/debugger.lua, which loads on the
+-- first use of one of these keys instead of at startup.
+local function dap() return require('custom.debugger').dap end
+local function dapui() return require('custom.debugger').dapui end
 
-dapui.setup()
-
--- Open the UI panels when a debug session starts, close them when it ends
-dap.listeners.after.event_initialized['dapui_config'] = dapui.open
-dap.listeners.before.event_terminated['dapui_config'] = dapui.close
-dap.listeners.before.event_exited['dapui_config'] = dapui.close
-
--- Attach to a Quarkus dev-mode JVM (`./mvnw quarkus:dev` listens on 5005).
--- Main-class launch configs are added per project by ftplugin/java.lua.
-dap.configurations.java = {
-  {
-    type = 'java',
-    request = 'attach',
-    name = 'Attach to Quarkus dev (port 5005)',
-    hostName = '127.0.0.1',
-    port = 5005,
-  },
-}
-
-vim.keymap.set('n', '<leader>db', dap.toggle_breakpoint, { desc = 'Debug: toggle [B]reakpoint' })
-vim.keymap.set('n', '<leader>dB', function() dap.set_breakpoint(vim.fn.input 'Breakpoint condition: ') end, { desc = 'Debug: conditional [B]reakpoint' })
-vim.keymap.set('n', '<leader>dc', dap.continue, { desc = 'Debug: start / [C]ontinue' })
-vim.keymap.set('n', '<leader>di', dap.step_into, { desc = 'Debug: step [I]nto' })
-vim.keymap.set('n', '<leader>do', dap.step_over, { desc = 'Debug: step [O]ver' })
-vim.keymap.set('n', '<leader>dO', dap.step_out, { desc = 'Debug: step [O]ut' })
-vim.keymap.set('n', '<leader>dq', dap.terminate, { desc = 'Debug: [Q]uit session' })
-vim.keymap.set('n', '<leader>du', dapui.toggle, { desc = 'Debug: toggle [U]I panels' })
-vim.keymap.set('n', '<leader>dr', dap.repl.toggle, { desc = 'Debug: toggle [R]EPL' })
+vim.keymap.set('n', '<leader>db', function() dap().toggle_breakpoint() end, { desc = 'Debug: toggle [B]reakpoint' })
+vim.keymap.set('n', '<leader>dB', function() dap().set_breakpoint(vim.fn.input 'Breakpoint condition: ') end, { desc = 'Debug: conditional [B]reakpoint' })
+vim.keymap.set('n', '<leader>dc', function() dap().continue() end, { desc = 'Debug: start / [C]ontinue' })
+vim.keymap.set('n', '<leader>di', function() dap().step_into() end, { desc = 'Debug: step [I]nto' })
+vim.keymap.set('n', '<leader>do', function() dap().step_over() end, { desc = 'Debug: step [O]ver' })
+vim.keymap.set('n', '<leader>dO', function() dap().step_out() end, { desc = 'Debug: step [O]ut' })
+vim.keymap.set('n', '<leader>dq', function() dap().terminate() end, { desc = 'Debug: [Q]uit session' })
+vim.keymap.set('n', '<leader>du', function() dapui().toggle() end, { desc = 'Debug: toggle [U]I panels' })
+vim.keymap.set('n', '<leader>dr', function() dap().repl.toggle() end, { desc = 'Debug: toggle [R]EPL' })

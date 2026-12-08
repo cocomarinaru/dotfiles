@@ -1,6 +1,6 @@
 -- Rust tooling: rustaceanvim (rust-analyzer client, :RustLsp commands, codelldb
 -- debug glue for nvim-dap) and crates.nvim (dependency versions in Cargo.toml).
--- nvim-dap and dap-ui are installed and configured in java.lua.
+-- nvim-dap and dap-ui are installed in java.lua and set up in lua/custom/debugger.lua.
 -- rustaceanvim replaces lspconfig's rust_analyzer entry; do not enable both.
 
 -- rustaceanvim has no setup(); it reads this global when it loads.
@@ -31,7 +31,10 @@ end
 
 vim.keymap.set('n', '<leader>rr', rust_lsp 'runnables', { desc = 'Rust: [R]unnables' })
 vim.keymap.set('n', '<leader>rt', rust_lsp 'testables', { desc = 'Rust: [T]estables' })
-vim.keymap.set('n', '<leader>rd', rust_lsp 'debuggables', { desc = 'Rust: [D]ebuggables' })
+vim.keymap.set('n', '<leader>rd', function()
+  require 'custom.debugger' -- the debugger loads on first use
+  vim.cmd.RustLsp 'debuggables'
+end, { desc = 'Rust: [D]ebuggables' })
 vim.keymap.set('n', '<leader>re', rust_lsp 'explainError', { desc = 'Rust: [E]xplain error' })
 vim.keymap.set('n', '<leader>rm', rust_lsp 'expandMacro', { desc = 'Rust: expand [M]acro' })
 vim.keymap.set('n', '<leader>rc', rust_lsp 'openCargo', { desc = 'Rust: open [C]argo.toml' })

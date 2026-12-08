@@ -34,6 +34,9 @@ jdtls.start_or_attach {
   root_dir = root_dir,
   init_options = { bundles = bundles },
   on_attach = function(_, bufnr)
+    -- Load the debugger now: Java tests and main-class launch configs need it
+    require 'custom.debugger'
+
     -- Register the Java debug adapter and discover main classes for launch configs
     jdtls.setup_dap { hotcodereplace = 'auto' }
     require('jdtls.dap').setup_dap_main_class_configs()

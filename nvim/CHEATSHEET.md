@@ -7,10 +7,12 @@ Config layout:
 | File | Contents |
 |---|---|
 | `init.lua` | Options, core keymaps, plugin manager, UI, Telescope, LSP, formatting, completion, treesitter |
-| `lua/kickstart/plugins/*.lua` | gitsigns keymaps, autopairs, indent guides |
-| `lua/custom/plugins/navigation.lua` | harpoon, mini.files, flash.nvim |
+| `lua/kickstart/plugins/gitsigns.lua` | gitsigns keymaps |
+| `lua/custom/plugins/navigation.lua` | mini.files |
 | `lua/custom/plugins/git.lua` | lazygit.nvim |
-| `lua/custom/plugins/java.lua` | nvim-jdtls, nvim-dap, nvim-dap-ui, debug keymaps |
+| `lua/custom/plugins/java.lua` | nvim-jdtls, debugger plugins, debug keymaps |
+| `lua/custom/debugger.lua` | nvim-dap and nvim-dap-ui setup, loaded on first use |
+| `lua/custom/plugins/rust.lua` | rustaceanvim, crates.nvim, Rust keymaps |
 | `ftplugin/java.lua` | Starts jdtls per Java buffer (Lombok, tests, debugger), Java keymaps |
 
 Useful commands: `:Mason` (installed tools), `:checkhealth`, `:checkhealth vim.lsp` (attached servers), `:lua vim.pack.update()` (update plugins).
@@ -37,26 +39,6 @@ Fuzzy finder for files, text, help and LSP results.
 | `Space s k` | Search keymaps |
 | `Space s c` | Search commands |
 | `Space s n` | Search Neovim config files |
-
-### harpoon
-Bookmark the handful of files you are actively working on. Saved per project.
-
-| Key | Action |
-|---|---|
-| `Space a` | Add current file |
-| `Space e` | Open editable list (delete a line to remove) |
-| `Space 1` … `Space 4` | Jump to slot 1 to 4 |
-| `Space n` / `Space p` | Next / previous file in list |
-
-### flash.nvim
-Jump anywhere on screen with labels.
-
-| Key | Action |
-|---|---|
-| `s` + 1–2 chars + label | Jump to match |
-| `S` | Select a syntax node (expression, block, method) |
-| `f` / `t` | Enhanced: labels every match on the line |
-| `Ctrl+s` (while typing `/`) | Toggle labels in search |
 
 ### mini.files
 Column-style directory browser you edit like text. Changes hit disk only after `=`.
@@ -113,8 +95,9 @@ Full git terminal UI in a floating window.
 
 ### LSP (nvim-lspconfig, mason.nvim, mason-lspconfig, mason-tool-installer)
 Language servers, installed by Mason:
-`lua_ls`, `ts_ls` (TypeScript), `eslint`, `jsonls`, `yamlls`, `dockerls`.
+`lua_ls`, `jsonls`, `yamlls`, `bashls` (sh and bash, with shellcheck warnings).
 `jdtls` (Java) is also installed by Mason but started by nvim-jdtls, see Java below.
+`rust-analyzer` (Rust) is started by rustaceanvim, see Rust below.
 
 | Key | Action |
 |---|---|
@@ -152,8 +135,24 @@ Tests run through the debug adapter: the debug UI opens with console output,
 a summary appears when done, failures go to the quickfix list (`:copen`).
 Breakpoints set before the run are hit.
 
+### Rust (rustaceanvim, crates.nvim)
+Extra Rust features on top of LSP. Clippy runs on every save.
+
+| Key | Action |
+|---|---|
+| `Space r r` | Runnables: pick something to run |
+| `Space r t` | Testables: pick a test to run |
+| `Space r d` | Debuggables: pick something to debug |
+| `Space r e` | Explain error under cursor |
+| `Space r m` | Expand macro under cursor |
+| `Space r c` | Open Cargo.toml |
+| `Space r v` | Crate versions (Cargo.toml only) |
+| `Space r f` | Crate features (Cargo.toml only) |
+| `Space r u` | Upgrade crate (Cargo.toml only) |
+
 ### Debugger (nvim-dap, nvim-dap-ui)
-Works in any language with an adapter; Java is configured.
+Works in any language with an adapter; Java and Rust (`Space r d`) are configured.
+Not loaded at startup: it loads on the first debug key, or when the Java server attaches.
 For Quarkus: run `./mvnw quarkus:dev`, then `Space d c` and pick "Attach to Quarkus dev (port 5005)".
 
 | Key | Action |
@@ -168,7 +167,7 @@ For Quarkus: run `./mvnw quarkus:dev`, then `Space d c` and pick "Attach to Quar
 | `Space d u` | Toggle UI panels |
 | `Space d r` | Toggle REPL (evaluate expressions) |
 
-### blink.cmp + LuaSnip
+### blink.cmp
 Autocompletion and snippets.
 
 | Key | Action |
@@ -181,7 +180,7 @@ Autocompletion and snippets.
 | `Tab` / `Shift+Tab` | Move between snippet fields |
 
 ### conform.nvim
-Formatting on demand only. stylua for Lua, prettier for JS, TS, TSX, JSON, the language server otherwise.
+Formatting on demand only. stylua for Lua, rustfmt for Rust, shfmt for sh and bash, the language server otherwise.
 
 | Key | Action |
 |---|---|
@@ -220,10 +219,7 @@ Add, delete, replace brackets and quotes. Prefix is `gs`.
 | `gsr)]` | Replace `()` with `[]` |
 
 ### No-key plugins
-- **nvim-autopairs**: auto-closes brackets and quotes
 - **guess-indent.nvim**: detects file indentation
-- **indent-blankline.nvim**: vertical indent guides
-- **todo-comments.nvim**: highlights TODO, NOTE, FIXME
 
 ---
 
@@ -242,4 +238,3 @@ Add, delete, replace brackets and quotes. Prefix is `gs`.
 | `Ctrl+h/j/k/l` | Move between splits |
 | `Esc` | Clear search highlight |
 | `Esc Esc` (terminal) | Leave terminal mode |
-| `cl` | Substitute character (replaces the old `s`) |
